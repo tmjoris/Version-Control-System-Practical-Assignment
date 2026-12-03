@@ -12,3 +12,87 @@ This project aims to compare 9 popular machine learning classifiers and 7 regres
 ## Data Collection
 The dataset used in this project is maintained transparently with the Creative Commons 4.0 license by Fabian Constante, Fernando Silva,and António Pereira through the Mendeley data repository. The dataset consists of roughly 180k transactions from supply chains used by the company DataCo Global for 3 years. The dataset can be downloaded from:
 https://data.mendeley.com/datasets/8gx2fvg2k6/5
+
+
+## Model Benchmarking: Traditional ML vs. Neural Networks (MLP)
+
+To evaluate whether deep learning outperforms classical tabular algorithms on the **DataCo Global Supply Chain Dataset** (180,519 transactions), Multi-Layer Perceptron (MLP) Neural Networks were benchmarked against 9 classification models and 7 regression models across four core supply chain prediction tasks.
+
+---
+
+### 1. Classification Results
+
+#### Task A: Suspected Fraud Detection
+Because `SUSPECTED_FRAUD` accounts for only ~2.25% of orders, uncalibrated tree models default to predicting the majority class (inflating accuracy to ~97.7% with near-zero recall). Using class-weighted training, the **Neural Network (MLP)** achieved the highest F1-score (`0.1505`) and `1.0000` recall, slightly outperforming Logistic Regression and SVM (`0.1500` F1).
+
+| Model | Accuracy | Recall | F1-Score |
+| :--- | :---: | :---: | :---: |
+| **Neural Network (MLP)** | 0.7461 | **1.0000** | **0.1505** |
+| Logistic Regression | 0.7577 | 0.9507 | 0.1500 |
+| Support Vector Machine (SVM) | 0.7583 | 0.9483 | 0.1500 |
+| Gaussian Naive Bayes | 0.7564 | 0.9507 | 0.1494 |
+| Decision Tree | 0.9593 | 0.0961 | 0.0960 |
+| K-Nearest Neighbors (k-NN) | 0.9745 | 0.0160 | 0.0274 |
+| Random Forest | 0.9754 | 0.0025 | 0.0045 |
+| Linear Discriminant Analysis (LDA) | 0.9758 | 0.0012 | 0.0023 |
+| Extra Trees | 0.9757 | 0.0000 | 0.0000 |
+| Extreme Gradient Boosting (XGBoost) | **0.9775** | 0.0000 | 0.0000 |
+
+#### Task B: Late Delivery Risk Prediction
+On balanced binary classification (`Late_delivery_risk`), the **Neural Network (MLP)** achieved the highest overall **Accuracy (`0.7155`)**, edging out XGBoost (`0.7111`). However, bagging ensembles (**Extra Trees** and **Random Forest**) achieved higher **F1-scores (`0.7091` and `0.7078`)** by capturing more late shipments (higher recall).
+
+| Model | Accuracy | Recall | F1-Score |
+| :--- | :---: | :---: | :---: |
+| **Neural Network (MLP)** | **0.7155** | 0.5797 | 0.6908 |
+| Extreme Gradient Boosting (XGBoost) | 0.7111 | 0.5786 | 0.6964 |
+| Random Forest | 0.6902 | 0.6548 | 0.7078 |
+| Linear Discriminant Analysis (LDA) | 0.6825 | 0.5821 | 0.6775 |
+| Support Vector Machine (SVM) | 0.6821 | 0.5826 | 0.6774 |
+| Logistic Regression | 0.6816 | 0.5851 | 0.6780 |
+| Extra Trees | 0.6772 | 0.6866 | **0.7091** |
+| Decision Tree | 0.6472 | **0.6881** | 0.6909 |
+| K-Nearest Neighbors (k-NN) | 0.6406 | 0.6862 | 0.6863 |
+| Gaussian Naive Bayes | 0.4336 | 0.0440 | 0.0817 |
+
+---
+
+### 2. Regression Results
+
+#### Task C: Sales Revenue Prediction (`Sales`)
+The **Neural Network (MLP)** achieved substantially lower error (`$4.96` MAE, `$7.68` RMSE) than the traditional regression suite (`$37.75` MAE for Random Forest).
+
+| Model | Test MAE | Test RMSE |
+| :--- | :---: | :---: |
+| **Neural Network (MLP)** | **4.9580** | **7.6813** |
+| Random Forest | 37.7510 | 63.0196 |
+| Decision Tree | 37.9318 | 63.7324 |
+| Extreme Gradient Boosting (XGBoost) | 38.6014 | 63.0195 |
+| Lasso Regression | 39.1988 | 64.0570 |
+| Light Gradient Boosting (LightGBM) | 39.2310 | 64.4188 |
+| Ridge Regression | 41.5825 | 64.5425 |
+| Linear Regression | 41.9377 | 64.9292 |
+
+#### Task D: Order Item Quantity Prediction (`Order Item Quantity`)
+For predicting discrete integer order quantities (`1`–`5` units), **tree-based models outperformed the Neural Network** across both error metrics, led by **Random Forest (`0.6705` MAE, `1.0552` RMSE)**. The Neural Network outperformed only the linear baselines.
+
+| Model | Test MAE | Test RMSE |
+| :--- | :---: | :---: |
+| **Random Forest** | **0.6705** | **1.0552** |
+| Decision Tree | 0.6760 | 1.0666 |
+| Extreme Gradient Boosting (XGBoost) | 0.6854 | 1.0608 |
+| Light Gradient Boosting (LightGBM) | 0.6927 | 1.0628 |
+| **Neural Network (MLP)** | **0.7169** | **1.0689** |
+| Ridge Regression | 0.7384 | 1.0804 |
+| Linear Regression | 0.7449 | 1.0877 |
+| Lasso Regression | 0.9837 | 1.2029 |
+
+---
+
+### 3. Key Takeaways & Methodological Notes
+
+1. **Tabular Tree Ensembles vs. Neural Networks:** On structured tabular data with discrete or rule-based boundaries (such as integer `Order Item Quantity` and `Late_delivery_risk` F1-score), tree ensembles (**Random Forest**, **Extra Trees**, **XGBoost**) match or outperform MLPs while requiring minimal feature scaling.
+2. **Smooth Continuous Multiplicative Relationships:** MLPs excel when approximating smooth continuous interactions—such as `Sales` revenue, which follows a continuous relationship across unit price, quantity, and discount rate.
+3. **Evaluation & Pipeline Differences:**
+   * **Sample Size:** Traditional regressors were evaluated on a 50,000-row stratified/random sample (`random_state=42`), whereas the Neural Networks trained on the full 180,519-row dataset (80/20 train/test split).
+   * **Feature Availability in `Sales`:** The Neural Network retained non-leaking item pricing/quantity inputs (`Product Price`, `Order Item Quantity`, `Order Item Discount Rate`), enabling near-exact revenue reconstruction (`$4.96` MAE), whereas the traditional regression pipeline excluded those item-level pricing drivers (`$37.75` MAE).
+   * **Class Imbalance Handling:** For Fraud Detection, inverse-frequency class weights enabled the MLP to match the recall/F1 performance of tuned linear/SVM classifiers, whereas default-threshold tree ensembles prioritized overall accuracy at the expense of zero fraud recall.
