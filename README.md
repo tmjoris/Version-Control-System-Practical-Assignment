@@ -15,9 +15,10 @@ https://data.mendeley.com/datasets/8gx2fvg2k6/5
 
 ## Regression Model Results
 
-The `notebooks/regression_models.ipynb` notebook compares seven regression models for `Sales` and `Order Item Quantity`. It uses MAE and RMSE on a reproducible 50,000-row sample with a 70/30 train-test split.
+The `notebooks/regression_models.ipynb` notebook compares seven regression models for `Sales` and `Order Item Quantity`, alongside a mean baseline and a Product-Price lookup baseline. It uses MAE and RMSE on a reproducible 50,000-row sample with a 70/30 train-test split.
 
 The generated comparison is stored in `results/regression_model_comparison.csv`. Current suspicious-score validation flags no models for near-zero test MAE or large generalization gaps. Key test results include:
 
-- **Sales:** XGBoost and Random Forest have the lowest test RMSE, both approximately `63.02`.
-- **Order Item Quantity:** Random Forest has the lowest test RMSE at approximately `1.055` and test MAE at approximately `0.670`.
+- **Sales:** The price lookup baseline has the lowest test RMSE at approximately `62.945`, compared with `63.020` for both XGBoost and Random Forest.
+- **Order Item Quantity:** Random Forest has the lowest test RMSE at approximately `1.055` and test MAE at approximately `0.670`; the price lookup baseline is essentially tied at approximately `1.057` RMSE.
+- **Baseline:** A global mean baseline performs much worse than both the learned models and the price-based lookup, showing that Product Price carries substantial predictive signal.
