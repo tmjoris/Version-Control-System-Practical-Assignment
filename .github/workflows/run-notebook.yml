@@ -1,33 +1,62 @@
 name: Run notebooks
 
-on: [pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   notebook:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v4        # Fixed from v7
-      
-      - uses: actions/setup-python@v5    # Fixed from v7
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          
+          cache: pip
+          cache-dependency-path: requirements.txt
+
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-      # Run the main notebook (Regression / Neural Network)
       - name: Execute main notebook
-        run: jupyter nbconvert --to notebook --execute comparison-of-classification-regression-rnn.ipynb
+        run: |
+          mkdir -p results
+          jupyter nbconvert \
+            --to notebook \
+            --execute comparison-of-classification-regression-rnn.ipynb \
+            --output comparison-of-classification-regression-rnn.executed.ipynb \
+            --output-dir results
 
-      # Run your new standalone notebook (Classification)
       - name: Execute classification notebook
-        run: jupyter nbconvert --to notebook --execute classification_models.ipynb
+        run: |
+          jupyter nbconvert \
+            --to notebook \
+            --execute classification_models.ipynb \
+            --output classification_models.executed.ipynb \
+            --output-dir results
 
-      # Upload results if anything fails or succeeds
-      - uses: actions/upload-artifact@v4   # Fixed from v7
+      - name: Execute regression notebook
+        run: |
+          jupyter nbconvert \
+            --to notebook \
+            --execute notebooks/regression_models.ipynb \
+            --output regression_models.executed.ipynb \
+            --output-dir results
+
+      - name: Upload executed notebooks and results
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: executed-notebooks
+          name: notebook-results
           path: |
-            comparison-of-classification-regression-rnn.nbconvert.ipynb
-            classification_models.nbconvert.ipynb
+            results/
+          if-no-files-found: warn
