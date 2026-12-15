@@ -1,4 +1,4 @@
-name: Run regression notebook
+name: Run notebooks
 
 on:
   push:
@@ -27,21 +27,36 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-      - name: Execute regression notebook
+      - name: Execute main notebook
         run: |
           mkdir -p results
+          jupyter nbconvert \
+            --to notebook \
+            --execute comparison-of-classification-regression-rnn.ipynb \
+            --output comparison-of-classification-regression-rnn.executed.ipynb \
+            --output-dir results
+
+      - name: Execute classification notebook
+        run: |
+          jupyter nbconvert \
+            --to notebook \
+            --execute classification_models.ipynb \
+            --output classification_models.executed.ipynb \
+            --output-dir results
+
+      - name: Execute regression notebook
+        run: |
           jupyter nbconvert \
             --to notebook \
             --execute notebooks/regression_models.ipynb \
             --output regression_models.executed.ipynb \
             --output-dir results
 
-      - name: Upload executed notebook and comparison
+      - name: Upload executed notebooks and results
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: regression-notebook-results
+          name: notebook-results
           path: |
-            results/regression_models.executed.ipynb
-            results/regression_model_comparison.csv
+            results/
           if-no-files-found: warn
